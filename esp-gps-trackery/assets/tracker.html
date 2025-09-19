@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ESP Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #status { margin-top: 10px; color: green; }
+  </style>
+</head>
+<body>
+  <h2>ESP Tracker</h2>
+  <p id="status">Waiting...</p>
+
+  <script>
+    const server = "https://192.168.251.25/gps/gps_update.php";
+    const gsm_id = 21;
+    const esp_id = "ESP123";
+    const esp_password = "espsecret";
+
+    function sendLocation(lat, lon) {
+      const url = `${server}?gsm_id=${gsm_id}&latitude=${lat}&longitude=${lon}&esp_id=${esp_id}&esp_password=${esp_password}`;
+      fetch(url)
+        .then(res => res.text())
+        .then(data => {
+          document.getElementById("status").innerText = "Sent: " + data;
+        })
+        .catch(err => {
+          document.getElementById("status").innerText = "Error: " + err;
+        });
+    }
+
+    function getLocationAndSend() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            sendLocation(lat, lon);
+          },
+          err => {
+            document.getElementById("status").innerText = "Location error: " + err.message;
+          }
+        );
+      } else {
+        document.getElementById("status").innerText = "Geolocation not supported";
+      }
+    }
+
+    setInterval(getLocationAndSend, 3000);
+  </script>
+</body>
+</html>
